@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>G2 – Portal de Notícias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #c8102e;
+      --red-dark: #a00d25;
+      --red-light: #e8132f;
+      --black: #111;
+      --gray-dark: #333;
+      --gray-mid: #666;
+      --gray-light: #ddd;
+      --bg: #f5f5f0;
+      --white: #fff;
+      --accent: #f0e6c8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--bg);
+      color: var(--black);
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--black);
+      color: #aaa;
+      font-size: 11px;
+      letter-spacing: .05em;
+      padding: 6px 0;
+      text-align: center;
+    }
+    .topbar span { margin: 0 12px; }
+    .topbar .live { color: var(--red-light); font-weight: 700; text-transform: uppercase; }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--red);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 12px rgba(0,0,0,.35);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .logo {
+      font-family: 'Merriweather', serif;
+      font-weight: 900;
+      font-size: 38px;
+      color: var(--white);
+      letter-spacing: -2px;
+      text-decoration: none;
+      line-height: 1;
+      text-shadow: 2px 2px 0 var(--red-dark);
+      transition: opacity .2s;
+    }
+    .logo:hover { opacity: .85; }
+    .logo sup {
+      font-size: 14px;
+      letter-spacing: 0;
+      font-style: italic;
+      font-weight: 400;
+      vertical-align: super;
+      opacity: .75;
+    }
+
+    nav { display: flex; gap: 4px; }
+    nav a {
+      color: rgba(255,255,255,.85);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 3px;
+      transition: background .2s, color .2s;
+      letter-spacing: .03em;
+    }
+    nav a:hover { background: rgba(255,255,255,.15); color: var(--white); }
+
+    .header-search {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 20px;
+      padding: 4px 12px;
+      gap: 6px;
+      transition: background .2s;
+    }
+    .header-search:hover { background: rgba(255,255,255,.22); }
+    .header-search input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--white);
+      font-size: 13px;
+      width: 120px;
+    }
+    .header-search input::placeholder { color: rgba(255,255,255,.6); }
+    .header-search svg { stroke: rgba(255,255,255,.7); }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-light);
+    }
+    .breadcrumb-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      font-size: 12px;
+      color: var(--gray-mid);
+    }
+    .breadcrumb-inner a { color: var(--red); text-decoration: none; }
+    .breadcrumb-inner a:hover { text-decoration: underline; }
+    .breadcrumb-inner span { margin: 0 6px; }
+
+    /* ── ARTICLE WRAPPER ── */
+    .article-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* ── MAIN ARTICLE ── */
+    .article-main {}
+
+    .article-tag {
+      display: inline-block;
+      background: var(--red);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+      margin-bottom: 18px;
+    }
+
+    .article-title {
+      font-family: 'Merriweather', serif;
+      font-weight: 900;
+      font-size: 32px;
+      line-height: 1.2;
+      color: var(--black);
+      margin-bottom: 16px;
+      letter-spacing: -.5px;
+    }
+
+    .article-subtitle {
+      font-size: 18px;
+      color: var(--gray-dark);
+      line-height: 1.5;
+      margin-bottom: 24px;
+      font-weight: 400;
+      border-left: 4px solid var(--red);
+      padding-left: 14px;
+    }
+
+    .article-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid var(--gray-light);
+      border-bottom: 1px solid var(--gray-light);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .author-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .meta-info { flex: 1; }
+    .meta-author { font-weight: 700; font-size: 14px; color: var(--black); }
+    .meta-date { font-size: 12px; color: var(--gray-mid); margin-top: 2px; }
+
+    .share-btns { display: flex; gap: 8px; }
+    .share-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter .2s;
+    }
+    .share-btn:hover { filter: brightness(.9); }
+    .share-btn.twitter { background: #1da1f2; color: #fff; }
+    .share-btn.facebook { background: #1877f2; color: #fff; }
+    .share-btn.whatsapp { background: #25d366; color: #fff; }
+
+    /* ── IMAGE ── */
+    .article-image-wrap {
+      position: relative;
+      margin-bottom: 32px;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,.12);
+    }
+    .article-image-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .image-caption {
+      background: rgba(0,0,0,.75);
+      color: rgba(255,255,255,.85);
+      font-size: 12px;
+      padding: 8px 14px;
+      font-style: italic;
+    }
+
+    /* ── BODY TEXT ── */
+    .article-body p {
+      font-family: 'Merriweather', serif;
+      font-size: 16px;
+      line-height: 1.85;
+      color: #2a2a2a;
+      margin-bottom: 22px;
+    }
+    .article-body p:first-of-type::first-letter {
+      font-size: 56px;
+      font-weight: 900;
+      float: left;
+      line-height: .75;
+      margin-right: 10px;
+      margin-top: 8px;
+      color: var(--red);
+      font-family: 'Merriweather', serif;
+    }
+
+    .article-body blockquote {
+      border-left: 4px solid var(--red);
+      background: var(--accent);
+      padding: 16px 20px;
+      margin: 28px 0;
+      border-radius: 0 6px 6px 0;
+      font-style: italic;
+      font-size: 17px;
+      color: var(--gray-dark);
+      line-height: 1.6;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {}
+    .sidebar-block {
+      background: var(--white);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,.07);
+      margin-bottom: 28px;
+    }
+    .sidebar-header {
+      background: var(--red);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+    }
+    .sidebar-list { list-style: none; }
+    .sidebar-list li {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--gray-light);
+      font-size: 13px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .sidebar-list li:last-child { border-bottom: none; }
+    .sidebar-list li:hover { background: #fafafa; }
+    .sidebar-list li a {
+      color: var(--black);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .sidebar-list li a:hover { color: var(--red); }
+    .sidebar-tag {
+      display: inline-block;
+      font-size: 10px;
+      background: #eee;
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-bottom: 4px;
+      color: var(--gray-mid);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      color: #aaa;
+      text-align: center;
+      padding: 30px 20px;
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+    footer .footer-logo {
+      font-family: 'Merriweather', serif;
+      font-weight: 900;
+      font-size: 26px;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+    footer p { margin-top: 6px; opacity: .6; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      nav { display: none; }
+      .article-wrapper { grid-template-columns: 1fr; gap: 28px; }
+      .article-title { font-size: 24px; }
+      .header-search { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span class="live">● AO VIVO</span>
+  <span>Terça-feira, 10 de março de 2026</span>
+  <span>|</span>
+  <span>🌡 23°C – Palhoça, SC</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">G2<sup>notícias</sup></a>
+    <nav>
+      <a href="#">Política</a>
+      <a href="#">Tecnologia</a>
+      <a href="#">Esportes</a>
+      <a href="#">Cultura</a>
+      <a href="#">Mundo</a>
+    </nav>
+    <div class="header-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Buscar notícias…"/>
+    </div>
+  </div>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <div class="breadcrumb-inner">
+    <a href="#">G2</a><span>›</span>
+    <a href="#">Tecnologia</a><span>›</span>
+    <a href="#">Games</a><span>›</span>
+    Jovem zera Celeste sem morrer
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="article-wrapper">
+
+  <!-- ARTICLE -->
+  <main class="article-main">
+    <span class="article-tag">Comportamento</span>
+
+    <h1 class="article-title">
+      Talento desperdiçado: milhares deixam de realizar sonhos por falta de disciplina
+    </h1>
+
+    <p class="article-subtitle">
+      Especialistas apontam que potencial sem ação continua sendo apenas possibilidade.
+    </p>
+
+    <div class="article-meta">
+      <div class="author-avatar">LC</div>
+      <div class="meta-info">
+        <div class="meta-author">Lucas Carvalho</div>
+        <div class="meta-date">10 de março de 2026, às 09h42 • Atualizado há 2 horas</div>
+      </div>
+      <div class="share-btns">
+        <button class="share-btn twitter">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.402 6.231H2.744l7.736-8.843L1.254 2.25H8.08l4.258 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          X
+        </button>
+        <button class="share-btn facebook">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Fb
+        </button>
+        <button class="share-btn whatsapp">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Zap
+        </button>
+      </div>
+    </div>
+
+    <!-- IMAGEM -->
+    <div class="article-image-wrap">
+      <img src="data:image/png;base64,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" alt="Jovem jogando Celeste sem morrer — feito considerado lendário pela comunidade gamer" onerror="this.style.minHeight='320px';this.style.background='linear-gradient(135deg,#1a1a2e,#c8102e)';this.alt='Imagem não encontrada';" />
+      <div class="image-caption">
+        Foto: Reprodução / Twitch — Transmissão ao vivo do desafio que surpreendeu a comunidade gamer
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="article-body">
+      <p>
+        Um fenômeno cada vez mais discutido por educadores e psicólogos chama atenção: pessoas com grande potencial intelectual, criativo ou profissional que nunca chegam a realizar os próprios objetivos. Mesmo com habilidades acima da média, muitos acabam abandonando projetos, metas e sonhos antes mesmo de dar os primeiros passos.
+      </p>
+      <p>
+        Pesquisas sobre comportamento indicam que o problema raramente está na falta de capacidade. Em muitos casos, essas pessoas demonstram facilidade para aprender, criar e resolver problemas. Ainda assim, acabam ficando para trás em comparação com indivíduos menos talentosos, porém mais disciplinados.
+      </p>
+
+      <blockquote>
+        "Na prática, disciplina, organização e persistência costumam ser fatores mais determinantes para alcançar objetivos."
+      </blockquote>
+
+      <p>
+        Especialistas explicam que a diferença está na consistência. Conquistas de longo prazo exigem repetição, esforço e rotina — fatores que muitas pessoas têm dificuldade em manter. Sem disciplina diária, o potencial acaba sendo desperdiçado ao longo do tempo.
+      </p>
+      <p>
+        Outro fator apontado pelos pesquisadores é o impacto das distrações modernas. Redes sociais, jogos e conteúdos digitais oferecem recompensas rápidas ao cérebro, gerando uma sensação imediata de prazer. Em comparação, atividades como estudar, treinar ou desenvolver projetos exigem esforço prolongado antes de gerar resultados.
+      </p>
+      <p>
+        Esse contraste cria um padrão comum: pessoas acumulam ideias e planos ambiciosos, mas têm dificuldade em transformá-los em ações concretas. Com o tempo, metas importantes acabam sendo adiadas repetidamente, até serem abandonadas.
+      </p>
+      <p>
+        Educadores afirmam que o talento por si só não garante sucesso. Na prática, disciplina, organização e persistência costumam ser fatores mais determinantes para alcançar objetivos.
+      </p>
+      <p>
+        Para muitos especialistas, a diferença entre quem realiza grandes sonhos e quem apenas fala sobre eles está na capacidade de agir mesmo quando não há motivação imediata.
+      </p>
+      <p>
+        Sem essa mudança de comportamento, alertam pesquisadores, milhares de pessoas continuarão convivendo com a sensação de que poderiam ter ido mais longe — mas nunca tentaram de verdade.
+      </p>
+    </div>
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-block">
+      <div class="sidebar-header">Mais lidas</div>
+      <ul class="sidebar-list">
+        <li>
+          <div class="sidebar-tag">Tecnologia</div>
+          <a href="#">Novo processador da Intel quebra recorde de desempenho em benchmark global</a>
+        </li>
+        <li>
+          <div class="sidebar-tag">Games</div>
+          <a href="#">Steam bate recorde de usuários simultâneos com lançamento de RPG brasileiro</a>
+        </li>
+        <li>
+          <div class="sidebar-tag">Cultura</div>
+          <a href="#">Festival de games em São Paulo espera 200 mil visitantes em 2026</a>
+        </li>
+        <li>
+          <div class="sidebar-tag">Esportes</div>
+          <a href="#">Seleção brasileira de e-sports conquista ouro no campeonato sul-americano</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-block">
+      <div class="sidebar-header">Destaques</div>
+      <ul class="sidebar-list">
+        <li>
+          <div class="sidebar-tag">Mundo</div>
+          <a href="#">Acordo histórico sobre IA é assinado por 50 países na ONU</a>
+        </li>
+        <li>
+          <div class="sidebar-tag">Política</div>
+          <a href="#">Projeto de lei sobre regulação de plataformas digitais avança no Congresso</a>
+        </li>
+        <li>
+          <div class="sidebar-tag">Ciência</div>
+          <a href="#">Pesquisadores brasileiros desenvolvem bateria que carrega em 90 segundos</a>
+        </li>
+      </ul>
+    </div>
+
+  </aside>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">G2</div>
+  <p>© 2026 G2 Notícias – Todos os direitos reservados.</p>
+  <p>CNPJ 00.000.000/0001-00 | Redação: Palhoça, SC</p>
+</footer>
+
+</body>
+</html>
